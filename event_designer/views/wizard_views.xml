@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_eventd_wizard_form" model="ir.ui.view">
+        <field name="name">eventd.wizard.form</field>
+        <field name="model">eventd.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group string="Votre événement">
+                        <field name="name" placeholder="Ex. : Mariage de Sarra et Ahmed"/>
+                        <field name="date"/>
+                        <field name="type_id" options="{'no_create': True}"/>
+                        <field name="expected_guests"/>
+                    </group>
+                    <group string="La salle">
+                        <field name="room_id"/>
+                        <field name="room_width" invisible="room_id"/>
+                        <field name="room_length" invisible="room_id"/>
+                        <field name="room_shape" invisible="room_id"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_create" string="Créer et ouvrir le plan" type="object" class="btn-primary"/>
+                    <button string="Annuler" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_eventd_wizard" model="ir.actions.act_window">
+        <field name="name">Nouvel événement guidé</field>
+        <field name="res_model">eventd.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

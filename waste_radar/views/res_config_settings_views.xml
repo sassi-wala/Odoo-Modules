@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_waste" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.waste</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="95"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="WasteRadar" string="WasteRadar" name="waste_radar"
+                     groups="waste_radar.group_waste_admin">
+                    <block title="Pertes et stock dormant">
+                        <setting string="Seuil de stock dormant" help="Jours sans mouvement sortant (modifiable par catégorie de produit).">
+                            <field name="waste_dormant_days"/>
+                        </setting>
+                        <setting string="Seconde validation" help="Valeur totale au-delà de laquelle un second responsable doit valider (0 = désactivé).">
+                            <field name="waste_second_validation_threshold"/>
+                        </setting>
+                        <setting string="Emplacement des pertes" help="Destination des mouvements de stock créés à l'approbation.">
+                            <field name="waste_loss_location_id"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

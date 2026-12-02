@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_eventd_group_list" model="ir.ui.view">
+        <field name="name">eventd.group.list</field>
+        <field name="model">eventd.group</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="color"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_eventd_group" model="ir.actions.act_window">
+        <field name="name">Groupes d'invités</field>
+        <field name="res_model">eventd.group</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

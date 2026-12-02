@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_eventd_event,Événements : organisateur,eventd.event,event_designer.group_eventd_user,crud,
+access_eventd_event_type,Types d'événement : organisateur,eventd.event.type,event_designer.group_eventd_user,crud,
+access_eventd_room,Salles : organisateur,eventd.room,event_designer.group_eventd_user,crud,
+access_eventd_room_block,Zones fermées : organisateur,eventd.room.block,event_designer.group_eventd_user,crud,
+access_eventd_table,Éléments du plan : organisateur,eventd.table,event_designer.group_eventd_user,crud,
+access_eventd_guest,Invités : organisateur,eventd.guest,event_designer.group_eventd_user,crud,
+access_eventd_group,Groupes d'invités : organisateur,eventd.group,event_designer.group_eventd_user,crud,
+access_eventd_wizard,Assistant : organisateur,eventd.wizard,event_designer.group_eventd_user,crud,

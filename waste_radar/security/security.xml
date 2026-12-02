@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_waste_radar" model="ir.module.category">
+        <field name="name">WasteRadar</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <record id="privilege_waste_radar" model="res.groups.privilege">
+        <field name="name">WasteRadar</field>
+        <field name="category_id" ref="module_category_waste_radar"/>
+    </record>
+
+    <record id="group_waste_user" model="res.groups">
+        <field name="name">Utilisateur</field>
+        <field name="privilege_id" ref="privilege_waste_radar"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_waste_manager" model="res.groups">
+        <field name="name">Responsable</field>
+        <field name="privilege_id" ref="privilege_waste_radar"/>
+        <field name="implied_ids" eval="[(4, ref('group_waste_user'))]"/>
+    </record>
+
+    <record id="group_waste_direction" model="res.groups">
+        <field name="name">Direction</field>
+        <field name="privilege_id" ref="privilege_waste_radar"/>
+        <field name="implied_ids" eval="[(4, ref('group_waste_user'))]"/>
+    </record>
+
+    <record id="group_waste_admin" model="res.groups">
+        <field name="name">Administrateur</field>
+        <field name="privilege_id" ref="privilege_waste_radar"/>
+        <field name="implied_ids" eval="[(4, ref('group_waste_manager')), (4, ref('group_waste_direction'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

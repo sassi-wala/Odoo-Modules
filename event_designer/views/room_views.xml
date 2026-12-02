@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_eventd_room_list" model="ir.ui.view">
+        <field name="name">eventd.room.list</field>
+        <field name="model">eventd.room</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="width"/>
+                <field name="length"/>
+                <field name="area"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_eventd_room_form" model="ir.ui.view">
+        <field name="name">eventd.room.form</field>
+        <field name="model">eventd.room</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <h1><field name="name" placeholder="Nom de la salle"/></h1>
+                    <group>
+                        <group>
+                            <field name="width"/>
+                            <field name="length"/>
+                            <field name="area"/>
+                        </group>
+                    </group>
+                    <separator string="Zones fermées (pour une salle en L, en U, en T...)"/>
+                    <p class="text-muted">
+                        Chaque zone est un rectangle retiré de la salle : colonne, mur, coin inutilisable.
+                        X et Y sont les distances depuis le coin en haut à gauche.
+                        Depuis le plan, un menu permet aussi de choisir une forme toute faite.
+                    </p>
+                    <field name="block_ids">
+                        <list editable="bottom">
+                            <field name="name"/>
+                            <field name="x"/>
+                            <field name="y"/>
+                            <field name="w"/>
+                            <field name="l"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_eventd_room" model="ir.actions.act_window">
+        <field name="name">Salles</field>
+        <field name="res_model">eventd.room</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créez votre première salle</p>
+            <p>Indiquez sa largeur et sa longueur en mètres : le plan visuel s'adapte à ces dimensions.</p>
+        </field>
+    </record>
+</odoo>

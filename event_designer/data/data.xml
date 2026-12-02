@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_eventd_create_demo" model="ir.actions.server">
+        <field name="name">Créer un événement d'exemple</field>
+        <field name="model_id" ref="model_eventd_event"/>
+        <field name="state">code</field>
+        <field name="code">action = model.create_demo_event()</field>
+    </record>
+
+    <data noupdate="1">
+        <record id="type_wedding" model="eventd.event.type">
+            <field name="name">Mariage / dîner</field>
+            <field name="sequence">10</field>
+            <field name="layout">banquet</field>
+            <field name="seats_per_unit">8</field>
+            <field name="default_width">20</field>
+            <field name="default_length">12</field>
+            <field name="default_group_mode">together</field>
+            <field name="description">Tables rondes, scène, piste de danse, buffet et entrée. Les familles et les amis restent ensemble.</field>
+        </record>
+        <record id="type_conference" model="eventd.event.type">
+            <field name="name">Conférence</field>
+            <field name="sequence">20</field>
+            <field name="layout">theatre</field>
+            <field name="seats_per_unit">10</field>
+            <field name="default_width">14</field>
+            <field name="default_length">14</field>
+            <field name="default_group_mode">free</field>
+            <field name="description">Rangées de chaises avec une allée centrale, face à la scène.</field>
+        </record>
+        <record id="type_meeting" model="eventd.event.type">
+            <field name="name">Réunion / atelier</field>
+            <field name="sequence">30</field>
+            <field name="layout">meeting</field>
+            <field name="seats_per_unit">12</field>
+            <field name="default_width">10</field>
+            <field name="default_length">8</field>
+            <field name="default_group_mode">mix</field>
+            <field name="description">Grandes tables et écran. Les groupes sont mélangés pour favoriser les échanges.</field>
+        </record>
+        <record id="type_concert" model="eventd.event.type">
+            <field name="name">Concert / soirée debout</field>
+            <field name="sequence">40</field>
+            <field name="layout">concert</field>
+            <field name="seats_per_unit">0</field>
+            <field name="default_width">24</field>
+            <field name="default_length">16</field>
+            <field name="default_group_mode">free</field>
+            <field name="description">Scène, grande zone debout, bar et entrée.</field>
+        </record>
+        <record id="type_free" model="eventd.event.type">
+            <field name="name">Libre (salle vide)</field>
+            <field name="sequence">90</field>
+            <field name="layout">none</field>
+            <field name="seats_per_unit">8</field>
+            <field name="default_width">20</field>
+            <field name="default_length">12</field>
+            <field name="default_group_mode">together</field>
+            <field name="description">Aucune disposition prédéfinie : vous construisez tout vous-même sur le plan.</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_waste_root" name="WasteRadar" sequence="45"
+              groups="waste_radar.group_waste_user"/>
+
+    <menuitem id="menu_waste_mine" name="Mes déclarations" parent="menu_waste_root"
+              action="action_waste_report_mine" sequence="10"/>
+    <menuitem id="menu_waste_to_validate" name="À valider" parent="menu_waste_root"
+              action="action_waste_report_to_validate" sequence="20"
+              groups="waste_radar.group_waste_manager"/>
+    <menuitem id="menu_waste_actions" name="Actions correctives" parent="menu_waste_root"
+              action="action_waste_action" sequence="30"/>
+    <menuitem id="menu_waste_dormant" name="Stock dormant" parent="menu_waste_root"
+              action="action_waste_dormant" sequence="40"
+              groups="waste_radar.group_waste_manager,waste_radar.group_waste_direction"/>
+    <menuitem id="menu_waste_dashboard" name="Tableau de bord" parent="menu_waste_root"
+              action="action_waste_dashboard" sequence="50"
+              groups="waste_radar.group_waste_manager,waste_radar.group_waste_direction"/>
+
+    <menuitem id="menu_waste_config" name="Configuration" parent="menu_waste_root" sequence="90"
+              groups="waste_radar.group_waste_admin"/>
+    <menuitem id="menu_waste_reasons" name="Motifs de perte" parent="menu_waste_config"
+              action="action_waste_reason" sequence="10"/>
+</odoo>

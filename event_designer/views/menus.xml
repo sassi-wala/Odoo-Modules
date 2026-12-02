@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_eventd_root" name="EventDesigner" sequence="46"
+              groups="event_designer.group_eventd_user"/>
+
+    <menuitem id="menu_eventd_wizard" name="Nouvel événement guidé" parent="menu_eventd_root"
+              action="action_eventd_wizard" sequence="5"/>
+    <menuitem id="menu_eventd_events" name="Événements" parent="menu_eventd_root"
+              action="action_eventd_event" sequence="10"/>
+    <menuitem id="menu_eventd_tables" name="Éléments du plan" parent="menu_eventd_root"
+              action="action_eventd_table" sequence="20"/>
+    <menuitem id="menu_eventd_guests" name="Invités" parent="menu_eventd_root"
+              action="action_eventd_guest" sequence="30"/>
+    <menuitem id="menu_eventd_dashboard" name="Tableau de bord" parent="menu_eventd_root"
+              action="action_eventd_dashboard" sequence="40"/>
+    <menuitem id="menu_eventd_demo" name="Créer un événement d'exemple" parent="menu_eventd_root"
+              action="action_eventd_create_demo" sequence="90"/>
+
+    <menuitem id="menu_eventd_config" name="Configuration" parent="menu_eventd_root" sequence="95"/>
+    <menuitem id="menu_eventd_types" name="Types d'événement" parent="menu_eventd_config"
+              action="action_eventd_event_type" sequence="5"/>
+    <menuitem id="menu_eventd_rooms" name="Salles" parent="menu_eventd_config"
+              action="action_eventd_room" sequence="10"/>
+    <menuitem id="menu_eventd_groups" name="Groupes d'invités" parent="menu_eventd_config"
+              action="action_eventd_group" sequence="20"/>
+</odoo>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_waste_report" model="ir.sequence">
+        <field name="name">Déclaration de perte</field>
+        <field name="code">waste.report</field>
+        <field name="prefix">PERTE/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+
+    <record id="reason_breakage" model="waste.reason">
+        <field name="name">Casse</field>
+        <field name="code">BREAK</field>
+        <field name="requires_photo" eval="True"/>
+    </record>
+    <record id="reason_expiry" model="waste.reason">
+        <field name="name">Péremption</field>
+        <field name="code">EXPIRY</field>
+    </record>
+    <record id="reason_theft" model="waste.reason">
+        <field name="name">Vol</field>
+        <field name="code">THEFT</field>
+    </record>
+    <record id="reason_error" model="waste.reason">
+        <field name="name">Erreur de manipulation</field>
+        <field name="code">ERROR</field>
+    </record>
+    <record id="reason_other" model="waste.reason">
+        <field name="name">Autre</field>
+        <field name="code">OTHER</field>
+    </record>
+
+    <record id="cron_waste_dormant" model="ir.cron">
+        <field name="name">WasteRadar : calcul du stock dormant</field>
+        <field name="model_id" ref="model_waste_dormant_line"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_compute_dormant()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+
+    <record id="cron_waste_action_reminders" model="ir.cron">
+        <field name="name">WasteRadar : rappels des actions correctives</field>
+        <field name="model_id" ref="model_waste_action"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_deadline_reminders()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

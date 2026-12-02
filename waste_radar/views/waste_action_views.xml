@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_waste_action_list" model="ir.ui.view">
+        <field name="name">waste.action.list</field>
+        <field name="model">waste.action</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_late" decoration-muted="state in ('done', 'cancelled')">
+                <field name="name"/>
+                <field name="owner_id"/>
+                <field name="deadline"/>
+                <field name="is_late" column_invisible="True"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_waste_action_form" model="ir.ui.view">
+        <field name="name">waste.action.form</field>
+        <field name="model">waste.action</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" string="Démarrer" type="object" class="btn-primary"
+                            invisible="state != 'todo'"/>
+                    <button name="action_done" string="Clôturer" type="object" class="btn-primary"
+                            invisible="state not in ('todo', 'in_progress')"/>
+                    <button name="action_cancel" string="Annuler" type="object"
+                            invisible="state not in ('todo', 'in_progress')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="todo,in_progress,done"/>
+                </header>
+                <sheet>
+                    <h1><field name="name" placeholder="Action à mener"/></h1>
+                    <group>
+                        <group>
+                            <field name="owner_id"/>
+                            <field name="deadline"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="report_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Analyse">
+                            <group>
+                                <field name="cause"/>
+                                <field name="description"/>
+                                <field name="result"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_waste_action_kanban" model="ir.ui.view">
+        <field name="name">waste.action.kanban</field>
+        <field name="model">waste.action</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold"/>
+                        <field name="owner_id"/>
+                        <field name="deadline"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_waste_action_calendar" model="ir.ui.view">
+        <field name="name">waste.action.calendar</field>
+        <field name="model">waste.action</field>
+        <field name="arch" type="xml">
+            <calendar date_start="deadline" color="owner_id" mode="month">
+                <field name="name"/>
+                <field name="owner_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="action_waste_action" model="ir.actions.act_window">
+        <field name="name">Actions correctives</field>
+        <field name="res_model">waste.action</field>
+        <field name="view_mode">list,kanban,calendar,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="event_designer.Plan">
+        <div class="evd-root">
+            <t t-if="this.state.loading">
+                <div class="p-4 text-muted">Chargement du plan…</div>
+            </t>
+            <t t-else="">
+                <!-- Barre d'outils -->
+                <div class="evd-toolbar d-flex flex-wrap align-items-center gap-2 p-2 border-bottom">
+                    <div class="fw-bold fs-5 me-2" t-out="this.state.data.event.name"/>
+                    <select class="form-select form-select-sm evd-add-select" t-on-change="this.onAddElement">
+                        <option value="">+ Ajouter un élément…</option>
+                        <t t-foreach="this.elementOptions" t-as="option" t-key="option.value">
+                            <option t-att-value="option.value" t-out="option.label"/>
+                        </t>
+                    </select>
+                    <label class="d-flex align-items-center gap-1 mb-0">
+                        <span>Places d'une table</span>
+                        <input type="number" min="1" max="20" class="form-control form-control-sm evd-seats-input"
+                               t-att-value="this.state.newSeats" t-on-change="this.onSeatsInput"/>
+                    </label>
+                    <button class="btn btn-secondary" t-on-click="this.autoAssign">Répartition automatique</button>
+                    <button class="btn btn-light" t-on-click="this.clearAll">Vider les tables</button>
+                    <button class="btn btn-light ms-auto" t-on-click="this.openForm">Ouvrir la fiche</button>
+                </div>
+
+                <!-- Chiffres clés -->
+                <div class="evd-stats d-flex flex-wrap align-items-center gap-4 px-3 py-2 border-bottom">
+                    <div><strong t-out="this.state.data.stats.guests"/> invités</div>
+                    <div><strong t-out="this.state.data.stats.seated"/> placés</div>
+                    <div><strong t-out="this.state.data.stats.unseated"/> non placés</div>
+                    <div><strong t-out="this.state.data.stats.seats"/> places</div>
+                    <div><strong t-out="this.state.data.stats.free_seats"/> libres</div>
+                    <div class="evd-progress flex-grow-1">
+                        <div class="evd-progress-bar" t-att-style="this.occupancyStyle"/>
+                    </div>
+                    <div><strong t-out="this.state.data.stats.occupancy"/> %</div>
+                </div>
+
+                <div class="evd-body d-flex">
+                    <!-- Plan de la salle -->
+                    <div class="evd-plan-wrap flex-grow-1 p-3">
+                        <div class="text-muted mb-1">
+                            <t t-out="this.room.name"/> · <t t-out="this.room.width"/> m × <t t-out="this.room.length"/> m
+                        </div>
+                        <div class="evd-room" t-att-style="this.roomStyle">
+                            <t t-foreach="this.room.blocks" t-as="block" t-key="block.id">
+                                <div class="evd-block" t-att-style="this.blockStyle(block)" t-att-title="block.name"/>
+                            </t>
+                            <t t-foreach="this.tables" t-as="table" t-key="table.id">
+                                <div t-att-class="this.tableClass(table)" t-att-style="this.tableStyle(table)"
+                                     t-att-title="table.name"
+                                     t-on-pointerdown="(ev) => this.onTablePointerDown(ev, table)"
+                                     t-on-dragover="(ev) => this.onTableDragOver(ev, table)"
+                                     t-on-dragleave="this.onTableDragLeave"
+                                     t-on-drop="(ev) => this.onTableDrop(ev, table)">
+                                    <t t-foreach="this.chairs(table)" t-as="chair" t-key="chair_index">
+                                        <div t-att-class="{'evd-chair': true, 'evd-chair-filled': chair.filled}"
+                                             t-att-style="chair.style" t-att-title="chair.title"/>
+                                    </t>
+                                    <div class="evd-table-body" t-att-style="this.bodyStyle(table)">
+                                        <t t-if="table.shape !== 'row'">
+                                            <div class="evd-table-name" t-out="table.name"/>
+                                        </t>
+                                        <t t-if="table.is_seating">
+                                            <div class="evd-table-count"><t t-out="table.seated"/>/<t t-out="table.seats"/></div>
+                                        </t>
+                                    </div>
+                                </div>
+                            </t>
+                            <t t-if="!this.tables.length">
+                                <div class="evd-empty text-muted">Ajoutez un élément avec le menu « + Ajouter un élément… ».</div>
+                            </t>
+                        </div>
+                        <div class="d-flex flex-wrap gap-3 mt-2 evd-legend">
+                            <t t-foreach="this.state.data.groups" t-as="group" t-key="group.id">
+                                <span><span class="evd-dot" t-att-style="this.legendStyle(group)"/> <t t-out="group.name"/></span>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Panneau latéral -->
+                    <div class="evd-side p-3 border-start">
+                        <t t-if="this.state.data.alerts.length">
+                            <div class="fw-bold mb-1">Problèmes détectés</div>
+                            <t t-foreach="this.state.data.alerts" t-as="alert" t-key="alert_index">
+                                <div t-att-class="this.alertClass(alert)" t-out="alert.text"/>
+                            </t>
+                        </t>
+                        <t t-else="">
+                            <div class="alert alert-success py-1 px-2">Aucun problème détecté.</div>
+                        </t>
+
+                        <t t-if="this.selectedTable">
+                            <div class="evd-panel mt-3">
+                                <div class="fw-bold mb-1">Élément sélectionné</div>
+                                <input type="text" class="form-control form-control-sm mb-1 evd-name-input"
+                                       t-att-value="this.selectedTable.name" t-on-change="this.renameSelected"/>
+                                <t t-if="this.selectedTable.is_seating">
+                                    <div class="d-flex align-items-center gap-2 my-1">
+                                        <button class="btn btn-sm btn-light evd-seats-minus" t-on-click="() => this.changeSeats(-1)">−</button>
+                                        <span><t t-out="this.selectedTable.seats"/> places</span>
+                                        <button class="btn btn-sm btn-light evd-seats-plus" t-on-click="() => this.changeSeats(1)">+</button>
+                                    </div>
+                                </t>
+                                <t t-if="!['round', 'rect', 'row'].includes(this.selectedTable.shape)">
+                                    <div class="d-flex align-items-center gap-1 my-1">
+                                        <span class="me-1">Largeur</span>
+                                        <button class="btn btn-sm btn-light" t-on-click="() => this.changeSize('w', -0.5)">−</button>
+                                        <span><t t-out="this.selectedTable.base_w"/> m</span>
+                                        <button class="btn btn-sm btn-light" t-on-click="() => this.changeSize('w', 0.5)">+</button>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-1 my-1">
+                                        <span class="me-1">Longueur</span>
+                                        <button class="btn btn-sm btn-light" t-on-click="() => this.changeSize('l', -0.5)">−</button>
+                                        <span><t t-out="this.selectedTable.base_l"/> m</span>
+                                        <button class="btn btn-sm btn-light" t-on-click="() => this.changeSize('l', 0.5)">+</button>
+                                    </div>
+                                </t>
+                                <div class="d-flex gap-2 my-1">
+                                    <button class="btn btn-sm btn-light evd-rotate" t-on-click="this.toggleRotate">Pivoter 90°</button>
+                                    <button class="btn btn-sm btn-outline-danger ms-auto evd-delete" t-on-click="this.deleteSelected">Supprimer</button>
+                                </div>
+                                <t t-foreach="this.selectedTable.guests" t-as="guest" t-key="guest.id">
+                                    <div class="evd-guest d-flex align-items-center" t-att-style="this.guestStyle(guest)">
+                                        <span class="flex-grow-1" t-out="guest.name"/>
+                                        <button class="btn btn-sm btn-link text-danger p-0"
+                                                t-on-click="() => this.unseatGuest(guest)" title="Retirer de la table">×</button>
+                                    </div>
+                                </t>
+                                <t t-if="this.selectedTable.is_seating and !this.selectedTable.guests.length">
+                                    <div class="text-muted small">Aucun invité ici.</div>
+                                </t>
+                            </div>
+                        </t>
+
+                        <div class="fw-bold mt-3">
+                            Invités non placés (<t t-out="this.state.data.unseated.length"/>)
+                        </div>
+                        <div class="text-muted small mb-1">Glissez un invité sur une table, ou cliquez sur lui puis sur la table.</div>
+                        <t t-foreach="this.state.data.unseated" t-as="guest" t-key="guest.id">
+                            <div t-att-class="{'evd-guest': true, 'evd-guest-selected': this.state.selectedGuestId === guest.id}"
+                                 draggable="true" t-att-style="this.guestStyle(guest)"
+                                 t-on-dragstart="(ev) => this.onGuestDragStart(ev, guest)"
+                                 t-on-click="() => this.onGuestClick(guest)">
+                                <t t-out="guest.name"/>
+                            </div>
+                        </t>
+                        <t t-if="!this.state.data.unseated.length">
+                            <div class="text-muted small">Tout le monde est placé.</div>
+                        </t>
+
+                        <!-- Réglages choisis par l'utilisateur -->
+                        <details class="evd-settings mt-3" open="open">
+                            <summary class="fw-bold">Réglages</summary>
+
+                            <div class="mt-2 fw-semibold">Type d'événement</div>
+                            <select class="form-select form-select-sm evd-type-select"
+                                    t-on-change="(ev) => this.setEventField('type_id', ev.target.value)">
+                                <option value="">— aucun —</option>
+                                <t t-foreach="this.state.data.types" t-as="type" t-key="type.id">
+                                    <option t-att-value="type.id" t-att-selected="type.id === this.state.data.event.type_id"
+                                            t-out="type.name"/>
+                                </t>
+                            </select>
+                            <button class="btn btn-sm btn-outline-secondary mt-1 evd-apply-layout"
+                                    t-att-disabled="!this.canApplyLayout" t-on-click="this.applyLayout">
+                                Appliquer la disposition de départ
+                            </button>
+
+                            <div class="mt-3 fw-semibold">Salle</div>
+                            <div class="d-flex align-items-center gap-1">
+                                <input type="number" min="4" max="100" step="0.5" class="form-control form-control-sm evd-room-width"
+                                       t-att-value="this.room.width" t-on-change="(ev) => this.setRoomSize('width', ev)"/>
+                                <span>×</span>
+                                <input type="number" min="4" max="100" step="0.5" class="form-control form-control-sm evd-room-length"
+                                       t-att-value="this.room.length" t-on-change="(ev) => this.setRoomSize('length', ev)"/>
+                                <span>m</span>
+                            </div>
+                            <select class="form-select form-select-sm mt-1 evd-room-shape" t-on-change="this.setRoomShape">
+                                <option value="" selected="selected">Forme : ne pas changer</option>
+                                <t t-foreach="this.roomShapes" t-as="shape" t-key="shape.value">
+                                    <option t-att-value="shape.value" t-out="shape.label"/>
+                                </t>
+                            </select>
+
+                            <div class="mt-3 fw-semibold">Répartition automatique</div>
+                            <select class="form-select form-select-sm evd-rule-mode"
+                                    t-on-change="(ev) => this.setEventField('rule_group_mode', ev.target.value)">
+                                <t t-foreach="this.groupModes" t-as="mode" t-key="mode.value">
+                                    <option t-att-value="mode.value" t-att-selected="mode.value === this.rules.group_mode"
+                                            t-out="mode.label"/>
+                                </t>
+                            </select>
+                            <label class="d-block mt-1 small">Groupe à placer devant</label>
+                            <select class="form-select form-select-sm evd-rule-priority"
+                                    t-on-change="(ev) => this.setEventField('rule_priority_group_id', ev.target.value)">
+                                <option value="">— aucun —</option>
+                                <t t-foreach="this.state.data.all_groups" t-as="group" t-key="group.id">
+                                    <option t-att-value="group.id" t-att-selected="group.id === this.rules.priority_group_id"
+                                            t-out="group.name"/>
+                                </t>
+                            </select>
+                            <label class="d-block mt-1 small">Remplir chaque table à (%) au maximum</label>
+                            <input type="number" min="10" max="100" step="5" class="form-control form-control-sm evd-rule-fill"
+                                   t-att-value="this.rules.fill_limit"
+                                   t-on-change="(ev) => this.setEventField('fill_limit', ev.target.value)"/>
+                            <label class="d-flex align-items-center gap-2 mt-2 small">
+                                <input type="checkbox" class="evd-rule-strict" t-att-checked="this.rules.strict_capacity"
+                                       t-on-change="(ev) => this.setEventField('strict_capacity', ev.target.checked)"/>
+                                Interdire de dépasser la capacité d'une table
+                            </label>
+                        </details>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

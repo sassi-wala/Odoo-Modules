@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_waste_reason_list" model="ir.ui.view">
+        <field name="name">waste.reason.list</field>
+        <field name="model">waste.reason</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="requires_photo"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_waste_reason" model="ir.actions.act_window">
+        <field name="name">Motifs de perte</field>
+        <field name="res_model">waste.reason</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

@@ -1,0 +1,17 @@
+id,name,model_id,group_id/id,operation,domain
+access_waste_report_user,Déclarations : utilisateur (les siennes),waste.report,waste_radar.group_waste_user,crud,"[('reporter_id', '=', user.id)]"
+access_waste_report_manager,Déclarations : responsable,waste.report,waste_radar.group_waste_manager,cru,
+access_waste_report_direction,Déclarations : direction,waste.report,waste_radar.group_waste_direction,r,
+access_waste_report_admin,Déclarations : administrateur,waste.report,waste_radar.group_waste_admin,crud,
+access_waste_reason_user,Motifs : utilisateur,waste.reason,waste_radar.group_waste_user,r,
+access_waste_reason_admin,Motifs : administrateur,waste.reason,waste_radar.group_waste_admin,crud,
+access_waste_action_user,Actions correctives : utilisateur,waste.action,waste_radar.group_waste_user,r,
+access_waste_action_manager,Actions correctives : responsable,waste.action,waste_radar.group_waste_manager,cru,
+access_waste_action_direction,Actions correctives : direction,waste.action,waste_radar.group_waste_direction,r,
+access_waste_action_admin,Actions correctives : administrateur,waste.action,waste_radar.group_waste_admin,crud,
+access_waste_dormant_manager,Stock dormant : responsable,waste.dormant.line,waste_radar.group_waste_manager,r,
+access_waste_dormant_direction,Stock dormant : direction,waste.dormant.line,waste_radar.group_waste_direction,r,
+access_waste_dormant_admin,Stock dormant : administrateur,waste.dormant.line,waste_radar.group_waste_admin,crud,
+rule_waste_report_company,Déclarations : multi-société,waste.report,,crud,"[('company_id', 'in', company_ids)]"
+rule_waste_action_company,Actions correctives : multi-société,waste.action,,crud,"[('company_id', 'in', company_ids)]"
+rule_waste_dormant_company,Stock dormant : multi-société,waste.dormant.line,,crud,"[('company_id', 'in', company_ids)]"

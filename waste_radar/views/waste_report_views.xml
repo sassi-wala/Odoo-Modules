@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_waste_report_list" model="ir.ui.view">
+        <field name="name">waste.report.list</field>
+        <field name="model">waste.report</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'rejected'" decoration-success="state == 'approved'"
+                  decoration-info="state == 'submitted'">
+                <field name="name"/>
+                <field name="incident_date"/>
+                <field name="product_id"/>
+                <field name="qty"/>
+                <field name="reason_id"/>
+                <field name="location_id"/>
+                <field name="reporter_id"/>
+                <field name="total_cost" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_waste_report_form" model="ir.ui.view">
+        <field name="name">waste.report.form</field>
+        <field name="model">waste.report</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" string="Soumettre" type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approuver" type="object" class="btn-primary"
+                            invisible="state != 'submitted'" groups="waste_radar.group_waste_manager"/>
+                    <button name="action_request_complement" string="Demander un complément" type="object"
+                            invisible="state != 'submitted'" groups="waste_radar.group_waste_manager"/>
+                    <button name="action_reject" string="Refuser" type="object"
+                            invisible="state != 'submitted'" groups="waste_radar.group_waste_manager"/>
+                    <button name="action_set_draft" string="Remettre en brouillon" type="object"
+                            invisible="state != 'rejected'" groups="waste_radar.group_waste_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_actions" type="object" class="oe_stat_button"
+                                icon="fa-tasks" invisible="action_count == 0">
+                            <field name="action_count" widget="statinfo" string="Actions"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_id" readonly="state != 'draft'"/>
+                            <field name="qty" readonly="state != 'draft'"/>
+                            <field name="uom_id"/>
+                            <field name="lot_id" readonly="state != 'draft'"/>
+                            <field name="location_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="reason_id" readonly="state != 'draft'"/>
+                            <field name="incident_date" readonly="state != 'draft'"/>
+                            <field name="reporter_id"/>
+                            <field name="approver_id"/>
+                            <field name="total_cost"/>
+                            <field name="currency_id" invisible="True"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Détails">
+                            <field name="comment" placeholder="Que s'est-il passé ?" readonly="state != 'draft'"/>
+                            <field name="photo_ids" widget="many2many_binary" readonly="state != 'draft'"/>
+                        </page>
+                        <page string="Décision" groups="waste_radar.group_waste_manager">
+                            <group>
+                                <field name="decision_comment" readonly="state != 'submitted'"/>
+                                <field name="first_approver_id"/>
+                                <field name="move_id"/>
+                            </group>
+                        </page>
+                        <page string="Actions correctives">
+                            <field name="action_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_waste_report_search" model="ir.ui.view">
+        <field name="name">waste.report.search</field>
+        <field name="model">waste.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="reason_id"/>
+                <field name="reporter_id"/>
+                <filter name="to_validate" string="À valider" domain="[('state', '=', 'submitted')]"/>
+                <filter name="mine" string="Mes déclarations" domain="[('reporter_id', '=', uid)]"/>
+                <filter name="approved" string="Approuvées" domain="[('state', '=', 'approved')]"/>
+                <group>
+                    <filter name="group_reason" string="Motif" context="{'group_by': 'reason_id'}"/>
+                    <filter name="group_product" string="Produit" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="Mois" context="{'group_by': 'incident_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_waste_report_kanban" model="ir.ui.view">
+        <field name="name">waste.report.kanban</field>
+        <field name="model">waste.report</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" group_create="false">
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold"/>
+                        <field name="product_id"/>
+                        <div>
+                            <field name="qty"/> <field name="uom_id"/>
+                        </div>
+                        <field name="total_cost" widget="monetary"/>
+                        <field name="currency_id" invisible="True"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_waste_report_pivot" model="ir.ui.view">
+        <field name="name">waste.report.pivot</field>
+        <field name="model">waste.report</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="reason_id" type="row"/>
+                <field name="incident_date" interval="month" type="col"/>
+                <field name="total_cost" type="measure"/>
+                <field name="qty" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_waste_report_graph" model="ir.ui.view">
+        <field name="name">waste.report.graph</field>
+        <field name="model">waste.report</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="reason_id"/>
+                <field name="total_cost" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_waste_report_mine" model="ir.actions.act_window">
+        <field name="name">Mes déclarations</field>
+        <field name="res_model">waste.report</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_mine': 1}</field>
+    </record>
+
+    <record id="action_waste_report_to_validate" model="ir.actions.act_window">
+        <field name="name">À valider</field>
+        <field name="res_model">waste.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_to_validate': 1}</field>
+    </record>
+
+    <record id="action_waste_dashboard" model="ir.actions.act_window">
+        <field name="name">Tableau de bord des pertes</field>
+        <field name="res_model">waste.report</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="domain">[('state', '=', 'approved')]</field>
+    </record>
+</odoo>
